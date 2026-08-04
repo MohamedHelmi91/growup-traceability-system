@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Grow Up Platform</title>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+<header>
+  <div><strong>GROW UP</strong><span>Traceability & Export Platform</span></div>
+  <select id="companySelect">{% for c in companies %}<option value="{{c.id}}">{{c.name}}</option>{% endfor %}</select>
+</header>
+<div class="layout">
+  <aside>
+    <button class="nav active" data-view="overview">Overview</button>
+    {% for m in modules %}<button class="nav" data-view="{{m}}">{{m.replace('_',' ').title()}}</button>{% endfor %}
+    <button class="nav" data-view="iot">IoT Devices</button>
+    <button class="nav" data-view="integrations">Integrations</button>
+  </aside>
+  <main>
+    <section id="overview" class="view active">
+      <h1>Company Dashboard</h1>
+      <div id="cards" class="cards"></div>
+      <h2>Latest IoT Readings</h2>
+      <div id="readings"></div>
+    </section>
+    {% for m in modules %}
+    <section id="{{m}}" class="view">
+      <div class="title-row"><div><h1>{{m.replace('_',' ').title()}}</h1><p>Input, edit, retrieve, workflow transitions and reports.</p></div><button onclick="openRecordForm('{{m}}')">+ New Record</button></div>
+      <div class="toolbar"><input id="search-{{m}}" placeholder="Search ID or type" oninput="loadRecords('{{m}}')"><a id="report-{{m}}" class="button secondary">Download CSV</a></div>
+      <div id="records-{{m}}"></div>
+    </section>
+    {% endfor %}
+    <section id="iot" class="view"><div class="title-row"><h1>IoT Devices</h1><button onclick="openDeviceForm()">+ Add Device</button></div><div id="devices"></div></section>
+    <section id="integrations" class="view"><div class="title-row"><h1>Integration Hub</h1><button onclick="openIntegrationForm()">+ Add Integration</button></div><p>REST API, webhooks, MQTT, ERP, SFTP and partner connections.</p><div id="integrationList"></div></section>
+  </main>
+</div>
+<dialog id="modal"><form method="dialog" id="modalForm"><div id="modalBody"></div><div class="actions"><button value="cancel" class="secondary">Cancel</button><button type="button" id="saveBtn">Save</button></div></form></dialog>
+<script src="/static/app.js"></script>
+</body>
+</html>
