@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: growup
+      POSTGRES_USER: growup
+      POSTGRES_PASSWORD: growup
+    ports:
+      - "5432:5432"
+    volumes:
+      - growup_pg:/var/lib/postgresql/data
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://growup:growup@db:5432/growup
+      MQTT_ENABLED: "true"
+      MQTT_BROKER: mqtt
+      MQTT_PORT: 1883
+      MQTT_TOPIC: growup/+/+/telemetry
+    depends_on:
+      - db
+      - mqtt
+    ports:
+      - "8000:8000"
+
+volumes:
+  growup_pg:
